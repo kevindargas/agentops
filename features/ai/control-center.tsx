@@ -386,7 +386,7 @@ export function ControlCenter() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 gap-2 min-[26rem]:grid-cols-3">
                     {(["high", "medium", "low"] as const).map((impact) => {
                       const n = proposals.filter(
                         (p) => p.impact === impact
@@ -813,7 +813,7 @@ export function ControlCenter() {
                     Enabled agents, last 24 hours
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="grid grid-cols-3 gap-2">
+                <CardContent className="grid grid-cols-1 gap-2 min-[26rem]:grid-cols-3">
                   <MetricTile
                     label="Runs"
                     value={enabled

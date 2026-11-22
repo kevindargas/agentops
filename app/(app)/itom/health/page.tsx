@@ -240,7 +240,7 @@ export default function ServiceHealthPage() {
                     }
                   />
                   <UptimeStrip days={days} size="sm" />
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 gap-2 min-[26rem]:grid-cols-3">
                     <MetricTile
                       label="Alerts"
                       icon={<ActivityIcon />}

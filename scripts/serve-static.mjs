@@ -83,7 +83,11 @@ export function startServer({ root, basePath, port }) {
   const server = createServer((req, res) => {
     const result = resolveRequest(req.url ?? "/", { root, basePath })
     if (result.kind === "redirect") {
-      res.writeHead(301, { location: result.location })
+      // Keep `?tab=` and friends across the trailing-slash redirect.
+      const query = req.url?.includes("?")
+        ? req.url.slice(req.url.indexOf("?"))
+        : ""
+      res.writeHead(301, { location: result.location + query })
       res.end()
       return
     }

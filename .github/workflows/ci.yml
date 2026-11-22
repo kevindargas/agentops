@@ -1,0 +1,70 @@
+# Quality gate for every push to main and every pull request: static checks,
+# unit tests, the static export with the GitHub Pages base path, and the
+# Playwright responsive audit against that export. Deployment stays in
+# pages.yml.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm typecheck
+
+      - run: pnpm lint
+
+      - run: pnpm test
+
+      - run: pnpm build:static
+        env:
+          NEXT_PUBLIC_BASE_PATH: /agentops
+          NEXT_PUBLIC_SITE_URL: https://kevindargas.github.io/agentops
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - name: Serve the static export
+        run: |
+          NEXT_PUBLIC_BASE_PATH=/agentops pnpm preview:static &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:4173/agentops/dashboard/ >/dev/null && break
+            sleep 1
+          done
+
+      - run: pnpm test:e2e
+        env:
+          E2E_BASE_URL: http://localhost:4173/agentops
+          CI: true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            e2e/report
+          retention-days: 14

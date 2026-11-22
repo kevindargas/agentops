@@ -11,6 +11,7 @@ import {
   BookOpenIcon,
   BotIcon,
   CircleDotIcon,
+  CirclePlayIcon,
   CornerDownLeftIcon,
   GitBranchIcon,
   LaptopIcon,
@@ -24,6 +25,7 @@ import {
   SearchIcon,
   SparklesIcon,
   SunIcon,
+  WaypointsIcon,
 } from "lucide-react"
 import { useTheme } from "next-themes"
 
@@ -115,6 +117,22 @@ function Keys({ keys }: { keys: readonly string[] }) {
   )
 }
 
+/** Icon-only variant for headers too narrow for the search field. */
+export function CommandMenuIconTrigger({ className }: { className?: string }) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      onClick={openCommandMenu}
+      aria-label="Search"
+      aria-keyshortcuts="Meta+K"
+      className={cn("text-muted-foreground hover:text-foreground", className)}
+    >
+      <SearchIcon />
+    </Button>
+  )
+}
+
 export function CommandMenuTrigger({ className }: { className?: string }) {
   return (
     <Button
@@ -157,6 +175,8 @@ const kindIcons: Record<SearchKind, LucideIcon> = {
   Prompt: ScrollTextIcon,
   Release: RocketIcon,
   Trace: RouteIcon,
+  Pipeline: WaypointsIcon,
+  "Pipeline run": CirclePlayIcon,
 }
 
 function HitMeta({ hit }: { hit: SearchEntry }) {

@@ -6,6 +6,49 @@ export const siteConfig = {
   version: "0.1.0",
   workspace: "Acme Corp",
   /**
+   * Search terms for `metadata.keywords` in app/layout.tsx. Keep them to what
+   * the app actually does; the README and nav keywords use the same vocabulary.
+   */
+  keywords: [
+    "AI agent operations",
+    "agent operations console",
+    "LLMOps dashboard",
+    "agent observability",
+    "LLM traces",
+    "prompt registry",
+    "prompt management",
+    "guardrails",
+    "LLM evaluations",
+    "release gates",
+    "canary deployments",
+    "cost governance",
+    "AI readiness assessment",
+    "human in the loop review",
+    "MCP tools",
+    "Next.js template",
+    "shadcn/ui",
+    "React dashboard template",
+    "open source",
+  ],
+  /** Author shown in metadata and JSON-LD. */
+  author: {
+    name: "Kevin Dargas",
+    url: "https://github.com/kevindargas",
+  },
+  /** Public source repository, used by JSON-LD and the README badges. */
+  repository: "https://github.com/kevindargas/agentops",
+  license: "MIT",
+  /**
+   * Social preview image. Served from the repository so it works for every
+   * deployment, including the GitHub Pages sub-path, without a public/ asset.
+   */
+  ogImage: {
+    url: "https://raw.githubusercontent.com/kevindargas/agentops/main/docs/screenshots/dashboard-desktop.png",
+    width: 1440,
+    height: 900,
+    alt: "AgentOps dashboard: fleet health, spend, review queue, drift and failing evals",
+  },
+  /**
    * Public URL of the deployed app. Used for Open Graph metadata; override
    * with NEXT_PUBLIC_SITE_URL when you deploy.
    */

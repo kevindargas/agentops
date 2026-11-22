@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import dynamic from "next/dynamic"
 import { MotionConfig } from "motion/react"
 
@@ -8,6 +9,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import type { NavCounts } from "@/config/nav"
 import { AppSidebar } from "./app-sidebar"
 import { CommandMenu } from "./command-menu"
+import { FoldAware } from "./fold-aware"
 import type { SearchEntry } from "./search-index"
 import { SiteHeader } from "./site-header"
 
@@ -33,6 +35,12 @@ export function AppFrame({
   searchIndex?: SearchEntry[]
 }) {
   const { settings } = useCustomizer()
+  // Marks the document once React has hydrated the shell. The browser audit
+  // and the screenshot script wait for `html[data-hydrated]` before they
+  // measure, so client-only state (sheets opened from the URL, charts) is in.
+  React.useEffect(() => {
+    document.documentElement.setAttribute("data-hydrated", "")
+  }, [])
   return (
     // `reducedMotion="user"` makes every motion.* animation honour prefers-reduced-motion.
     <MotionConfig reducedMotion="user">
@@ -41,7 +49,8 @@ export function AppFrame({
         style={
           {
             "--sidebar-width": "calc(var(--spacing) * 64)",
-            "--header-height": "calc(var(--spacing) * 12)",
+            "--header-height":
+              "calc(var(--spacing) * 12 + env(safe-area-inset-top, 0px))",
           } as React.CSSProperties
         }
       >
@@ -63,6 +72,7 @@ export function AppFrame({
           </div>
         </SidebarInset>
         <AssistantPanel />
+        <FoldAware />
         <CommandMenu searchIndex={searchIndex} navCounts={navCounts} />
       </SidebarProvider>
     </MotionConfig>

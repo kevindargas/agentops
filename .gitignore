@@ -40,3 +40,9 @@ next-env.d.ts
 
 # editor / tooling
 AGENTS.md
+.review/
+
+# playwright
+/e2e/report/
+/test-results/
+/playwright-report/

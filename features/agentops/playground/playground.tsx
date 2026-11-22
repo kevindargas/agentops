@@ -235,7 +235,7 @@ export function Playground() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
-      <aside className="flex flex-col gap-3 self-start rounded-xl border bg-card p-4 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
+      <aside className="flex flex-col gap-3 self-start rounded-xl border bg-card p-4 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto">
         <Section
           title="Configuration"
           icon={<SlidersHorizontalIcon />}

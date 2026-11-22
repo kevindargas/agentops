@@ -274,7 +274,7 @@ export function ThemeCustomizer() {
           </Tooltip>
         </div>
         <Separator />
-        <div className="max-h-[calc(100vh-10rem)] overflow-y-auto">
+        <div className="max-h-[calc(100dvh-10rem)] overflow-y-auto">
           <div className="flex flex-col gap-5 p-4">
             <LivePreview settings={settings} />
 

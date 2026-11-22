@@ -16,7 +16,7 @@ export function RecordLayout({
   asideClassName?: string
 }) {
   return (
-    <div className={cn("record-grid items-start", className)}>
+    <div data-fold-grid className={cn("record-grid items-start", className)}>
       <div className="flex min-w-0 flex-col gap-6">{children}</div>
       {aside && (
         <aside className={cn("flex min-w-0 flex-col gap-4", asideClassName)}>

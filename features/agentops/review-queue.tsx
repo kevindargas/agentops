@@ -198,8 +198,11 @@ export function ReviewQueue({
   }
 
   return (
-    <div className="grid min-h-[70vh] gap-4 xl:grid-cols-[22rem_1fr]">
-      <aside className="flex max-h-[40vh] min-h-0 flex-col overflow-hidden rounded-xl border bg-card xl:max-h-none">
+    <div
+      data-fold-grid
+      className="grid min-h-[70dvh] gap-4 sm:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]"
+    >
+      <aside className="flex max-h-[40dvh] min-h-0 flex-col overflow-hidden rounded-xl border bg-card sm:max-h-none">
         <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
           <p className="flex items-center gap-1.5 text-sm font-semibold">
             Pending

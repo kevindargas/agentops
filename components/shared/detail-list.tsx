@@ -48,7 +48,7 @@ export function DetailList({
     return (
       <dl
         data-slot="detail-list"
-        className={cn("divide-y divide-border/70", className)}
+        className={cn("@container/detail divide-y divide-border/70", className)}
       >
         {items.map((item) => {
           const copy = item.copyable ? copyTextFor(item) : undefined
@@ -56,7 +56,7 @@ export function DetailList({
             <div
               key={item.label}
               className={cn(
-                "group/row grid grid-cols-[minmax(7rem,1fr)_minmax(0,2fr)] items-baseline gap-x-4",
+                "group/row grid grid-cols-1 items-baseline gap-x-4 gap-y-0.5 @[18rem]/detail:grid-cols-[minmax(7rem,1fr)_minmax(0,2fr)]",
                 dense ? "py-1.5" : "py-2.5"
               )}
             >
@@ -66,7 +66,7 @@ export function DetailList({
               <dd
                 className={cn(
                   "flex min-w-0 items-baseline gap-1 text-sm [&_a]:underline-offset-4 [&_a:hover]:underline",
-                  item.mono && "font-mono text-xs"
+                  item.mono && "font-mono text-xs break-all"
                 )}
               >
                 <span className="min-w-0 flex-1 break-words">
@@ -84,7 +84,7 @@ export function DetailList({
                 )}
               </dd>
               {item.hint && (
-                <dd className="col-start-2 text-xs text-muted-foreground">
+                <dd className="text-xs text-muted-foreground @[18rem]/detail:col-start-2">
                   {item.hint}
                 </dd>
               )}
@@ -123,7 +123,7 @@ export function DetailList({
             <dd
               className={cn(
                 "flex min-w-0 items-baseline gap-1 text-sm leading-snug [&_a]:underline-offset-4 [&_a:hover]:underline",
-                item.mono && "font-mono text-xs"
+                item.mono && "font-mono text-xs break-all"
               )}
             >
               <span className="min-w-0 break-words">
