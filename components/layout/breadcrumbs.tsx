@@ -26,6 +26,7 @@ const segmentLabels: Record<string, string> = {
   itom: "Service Health",
   admin: "Administration",
   agentops: "Agent Operations",
+  cicd: "CI/CD",
 }
 
 const RECORD_NUMBER = /^[A-Z]{2,6}\d{5,}$/
@@ -54,6 +55,18 @@ export const RECORD_PREFIXES = [
   "rec-",
   "vio-",
   "ds-",
+  "pl-",
+  "run-",
+  "repo-",
+  "env-",
+  "dep-",
+  "art-",
+  "pool-",
+  "rnr-",
+  "tst-",
+  "gate-",
+  "sec-",
+  "frz-",
 ] as const
 
 /** Record identifiers (INC0010042, agt-..., prm-...) are shown verbatim in mono. */
@@ -98,7 +111,7 @@ export function Breadcrumbs() {
       (c, i, all) => !(i < all.length - 1 && all[i + 1].label === c.label)
     )
   return (
-    <Breadcrumb className="min-w-0 flex-1">
+    <Breadcrumb className="min-w-0 flex-1 overflow-hidden">
       <BreadcrumbList className="flex-nowrap gap-0.5 text-[13px] sm:gap-1">
         <BreadcrumbItem className="hidden md:inline-flex">
           <BreadcrumbLink
@@ -115,7 +128,7 @@ export function Breadcrumbs() {
             <React.Fragment key={c.path}>
               <BreadcrumbSeparator className="hidden text-muted-foreground/50 md:block [&>svg]:size-3" />
               <BreadcrumbItem
-                className={last ? "min-w-0" : "hidden md:inline-flex"}
+                className={last ? "min-w-0" : "hidden min-w-0 md:inline-flex"}
               >
                 {last ? (
                   <BreadcrumbPage

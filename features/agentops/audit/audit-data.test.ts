@@ -29,7 +29,7 @@ describe("audit log data", () => {
 
   it("links every target to an existing route", () => {
     for (const e of auditEvents) {
-      expect(e.target.href.startsWith("/agentops/")).toBe(true)
+      expect(e.target.href).toMatch(/^\/(agentops|cicd)\//)
       expect(e.id).toMatch(/^aud-\d{6}$/)
     }
   })

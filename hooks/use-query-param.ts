@@ -30,8 +30,12 @@ export function setQueryParams(
     else url.searchParams.delete(key)
   }
   if (url.href === window.location.href) return
-  if (mode === "push") window.history.pushState(window.history.state, "", url)
-  else window.history.replaceState(window.history.state, "", url)
+  // The state argument must be `null`, not `window.history.state`: the app
+  // router treats a state object carrying its own `__NA` marker as one of its
+  // own writes and skips the sync into `useSearchParams`. Given `null` it
+  // copies its internal state onto the new entry itself.
+  if (mode === "push") window.history.pushState(null, "", url)
+  else window.history.replaceState(null, "", url)
 }
 
 /** Set or clear one query param. See `setQueryParams`. */

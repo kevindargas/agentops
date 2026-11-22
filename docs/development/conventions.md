@@ -8,10 +8,10 @@ AgentOps is a UI for operating an agentic AI ecosystem. `features/agentops/` plu
 
 ## Navigation groups
 
-`config/nav.ts` defines the groups: Workspace, Agent Operations (fleet, agents, traces, reviews, drift, experiments, recommendations), Build (prompts, playground, tools & MCP, knowledge & memory, semantic layer, model catalog, workflow automations), Govern (guardrails, evals & datasets, deployments, audit log, schedules & triggers, providers & routing, readiness assessment, costs & budgets), Service Management, Service Health, Administration. Agent Operations, Build and Govern pages live under `app/(app)/agentops/<feature>/` (Model Catalog and Workflow Automations under `app/(app)/ai/`).
+`config/nav.ts` defines the groups: Workspace, Agent Operations (fleet, agents, traces, reviews, drift, experiments, recommendations), Build (prompts, playground, tools & MCP, knowledge & memory, semantic layer, model catalog, workflow automations), Govern (guardrails, evals & datasets, deployments, audit log, schedules & triggers, providers & routing, readiness assessment, costs & budgets), CI/CD (overview, pipelines, runs, environments, artifacts, test insights, runners, controls), Service Management, Service Health, Administration. Agent Operations, Build and Govern pages live under `app/(app)/agentops/<feature>/` (Model Catalog and Workflow Automations under `app/(app)/ai/`). CI/CD pages live under `app/(app)/cicd/` with UI in `features/cicd/` and data in `lib/data/cicd*.ts`.
 
 - `findNavItem(href)` and `findNavGroup(href)` resolve a page's title, icon and owning group; `PageHeader nav=` and the breadcrumbs use them, so a rename in `config/nav.ts` propagates everywhere.
-- `NavItem.badge` is a `NavBadgeKey` (`approvals`, `reviews`, `recommendations`, `alerts`, `proposals`), never a literal. `getNavCounts()` in `config/nav-counts.ts` computes the numbers on the server from the same selectors the target pages use (`app/(app)/layout.tsx` passes them down). To add a badge, add a key to `NavBadgeKey` and a line to `getNavCounts()`.
+- `NavItem.badge` is a `NavBadgeKey` (`approvals`, `reviews`, `recommendations`, `alerts`, `proposals`, `cicdApprovals`), never a literal. `getNavCounts()` in `config/nav-counts.ts` computes the numbers on the server from the same selectors the target pages use (`app/(app)/layout.tsx` passes them down). To add a badge, add a key to `NavBadgeKey` and a line to `getNavCounts()`.
 - Chords are `shortcut: "G X"`. `config/nav.test.ts` fails when two items share a second key, so there is no silent shadowing. Current chords: Requests is `G Q`, Review Queue is `G R`.
 - Sub-items (`items`) may reuse the parent href only for the "All ..." entry; `?view=` variants are separate entries.
 
@@ -39,7 +39,7 @@ Every page follows the same skeleton so the eye lands in the same place on every
 - `params` and `searchParams` are Promises. `await` them in server components.
 - Client components that call `useSearchParams` must be wrapped in `<Suspense>`.
 - List pages use `<DataTable />` with facets and either `rowHref` to a record route or a `Sheet` driven by a query param. Pass `initialSearch` to seed the search box from a URL param.
-- **Query params go through the shared hook.** `const [value, set] = useQueryParam("policy")` in `hooks/use-query-param.ts` reads through `useSearchParams` (so the caller sits inside `<Suspense>`) and writes with `history.replaceState` (`{ mode: "push" }` when the user should be able to go back), so a sheet opening or a tab change never triggers a server round trip or a scroll reset; `null` removes the key. `setQueryParams({ tab, policy })` merges several keys in one history update. Do not call `router.replace` for UI state; use it only when the server component needs the new value for data, and `router.push` only for real navigation.
+- **Query params go through the shared hook.** `const [value, set] = useQueryParam("policy")` in `hooks/use-query-param.ts` reads through `useSearchParams` (so the caller sits inside `<Suspense>`) and writes with `history.replaceState` (`{ mode: "push" }` when the user should be able to go back), so a sheet opening or a tab change never triggers a server round trip or a scroll reset; `null` removes the key. The writer passes `null` as the history state on purpose: handing back `window.history.state` (which carries the router's `__NA` marker) makes Next.js skip the sync into `useSearchParams`, so the address bar would change and the page would not. `setQueryParams({ tab, policy })` merges several keys in one history update. Do not call `router.replace` for UI state; use it only when the server component needs the new value for data, and `router.push` only for real navigation.
 - **Every link must target a param that is read.** If you emit `?foo=` somewhere, a page or component must consume it; otherwise fix the link or implement the reader. The contract below is the list of params that currently have readers.
 
 | Param | Read by | Meaning |
@@ -70,8 +70,18 @@ Every page follows the same skeleton so the eye lands in the same place on every
 | `?control=` | Readiness Assessment | Open a control sheet |
 | `?section=` | Settings | Scroll to a section |
 | `?period=` | Analytics | 7, 30 or 90 days |
+| `?period=`, `?approve=` | CI/CD Overview | `7d`, `30d` (default) or `90d` window; open the approval dialog for a waiting run (`run-` id) |
+| `?view=`, `?new=1`, `?q=`, `?health=`, `?kind=`, `?repo=`, `?owner=` | CI/CD Pipelines | `grid` layout; open the create sheet; seeded search and comma-separated facet presets |
+| `?tab=`, `?job=`, `?mode=` | CI/CD pipeline record | `overview`, `runs`, `config`, `triggers`, `variables`, `settings`; select a definition job (detail on Overview, editor on Configuration); `yaml` on Configuration |
+| `?view=`, `?status=`, `?pipeline=`, `?branch=`, `?trigger=`, `?category=`, `?gate=`, `?q=` | CI/CD Runs | Saved view (`running`, `failed`, `waiting`, `mine`); comma-separated facet presets (`category` is the failure category); runs blocked by one policy gate; seeded search |
+| `?tab=`, `?job=`, `?line=` | CI/CD run record | `summary`, `logs`, `tests`, `artifacts`, `deployment`, `changes`, `config`; select a run job; highlight a log line |
+| `?tab=`, `?env=`, `?panel=`, `?deployment=`, `?status=` | CI/CD Environments | `lanes`, `deployments`, `approvals`; open an environment sheet and its panel (`history`, `protection`, `secrets`, `freezes`, `activity`); open a deployment sheet; preselect the deployment status facet |
+| `?artifact=`, `?view=`, `?env=`, `?repo=`, `?q=`, `?panel=retention` | CI/CD Artifacts | Open an artifact sheet and its tab (`overview`, `vulnerabilities`, `sbom`, `usage`); filter to what an environment runs or to one repository; seeded search; open the retention editor |
+| `?tab=`, `?test=`, `?repo=`, `?pipeline=`, `?q=` | CI/CD Test Insights | `flaky`, `coverage`, `performance`; open a flaky-test sheet; select the coverage repository or the performance pipeline; seeded search |
+| `?pool=`, `?runner=` | CI/CD Runners | Open a pool or runner sheet |
+| `?tab=`, `?gate=`, `?secret=`, `?freeze=`, `?repo=` | CI/CD Controls | `gates`, `secrets`, `freezes`, `branches`; open a gate, secret, freeze window or repository branch-protection sheet (a sheet param alone also selects its tab) |
 
-- Breadcrumbs treat routed id prefixes as record segments; add new prefixes in `components/layout/breadcrumbs.tsx`. `recordHref()` in `components/shared/record-link.tsx` resolves `INC`, `PRB`, `CHG`, `REQ`, `KB`, `agt-`, `tr_`, `prm-`, `ev-`, `rel-`, `grd-`, `sem-`, `exp-` and `aud-`.
+- Breadcrumbs treat routed id prefixes as record segments; add new prefixes in `components/layout/breadcrumbs.tsx`. `recordHref()` in `components/shared/record-link.tsx` resolves `INC`, `PRB`, `CHG`, `REQ`, `KB`, `agt-`, `tr_`, `prm-`, `ev-`, `rel-`, `grd-`, `sem-`, `exp-`, `aud-` and the CI/CD prefixes: `pl-` and `run-` open record pages, while `env-`, `dep-`, `art-`, `tst-`, `pool-`, `rnr-`, `gate-`, `sec-`, `frz-` and `repo-` open a sheet on their CI/CD list page.
 
 ## Tables
 
@@ -125,7 +135,7 @@ Import formatters only from `@/lib/format`: `timeAgo`, `formatDate`, `formatDate
 
 - One data module per feature in `lib/data/<feature>.ts`, exporting its own types, using a deterministic `createRng` with a seed unique to the module, re-exported from `lib/data/index.ts`.
 - UI in `features/agentops/<feature>/`, routes in `app/(app)/agentops/<feature>/`.
-- Cross-link by id with the standard prefixes: agents `agt-`, traces `tr_`, experiments `exp-`, semantic entities `sem-`, prompts `prm-` (versions `p-N`), eval runs `ev-`, releases `rel-`, guardrails `grd-`, schedules `sch-`, triggers `trg-`, audit events `aud-`.
+- Cross-link by id with the standard prefixes: agents `agt-`, traces `tr_`, experiments `exp-`, semantic entities `sem-`, prompts `prm-` (versions `p-N`), eval runs `ev-`, releases `rel-`, guardrails `grd-`, schedules `sch-`, triggers `trg-`, audit events `aud-`. CI/CD: repositories `repo-`, pipelines `pl-`, runs `run-`, environments `env-`, deployments `dep-`, artifacts `art-`, runner pools `pool-`, runners `rnr-`, flaky tests `tst-`, policy gates `gate-`, secrets and variables `sec-`, freeze windows `frz-`.
 
 ## Tokens and colour
 
@@ -166,7 +176,7 @@ Use the components in `components/charts/` and `var(--chart-n)` colours. No dual
 
 ## Audit log
 
-`lib/data/audit.ts` derives an append-only, hash-chained `AuditEvent` list (`aud-000001` to `aud-000140`) from the existing version and activity arrays across eleven sources (prompt, guardrail, release, review, tool-permission, mcp-server, budget, memory, api-key, agent-config, readiness) plus seeded extras. `verifyAuditChain` must stay green in `features/agentops/audit/audit-data.test.ts`. Client mutations that deserve a record go through `auditStore.append` in `features/agentops/audit/audit-store.ts`, which continues the id sequence and chains the hash (`features/agentops/audit/audit-store.test.ts`). New mutations elsewhere should get an audit event rather than a separate history.
+`lib/data/audit.ts` derives an append-only, hash-chained `AuditEvent` list (`aud-000001` to `aud-000140`) from the existing version and activity arrays across twelve sources (prompt, guardrail, release, review, tool-permission, mcp-server, budget, memory, api-key, agent-config, readiness, cicd) plus seeded extras. `verifyAuditChain` must stay green in `features/agentops/audit/audit-data.test.ts`. Client mutations that deserve a record go through `auditStore.append` in `features/agentops/audit/audit-store.ts`, which continues the id sequence and chains the hash (`features/agentops/audit/audit-store.test.ts`). New mutations elsewhere should get an audit event rather than a separate history.
 
 ## AI layer
 

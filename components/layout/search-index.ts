@@ -5,6 +5,12 @@ import {
   semanticEntities,
 } from "@/lib/data/agentops"
 import { getCatalogItem, knowledgeArticles } from "@/lib/data/catalog"
+import {
+  getPipeline,
+  getRepository,
+  pipelineRuns,
+  pipelines,
+} from "@/lib/data/cicd"
 import { releases } from "@/lib/data/deployments"
 import { changes, incidents, problems, requests } from "@/lib/data/itsm"
 import { prompts, promptTypeLabel } from "@/lib/data/prompts"
@@ -26,6 +32,8 @@ export type SearchKind =
   | "Prompt"
   | "Release"
   | "Trace"
+  | "Pipeline"
+  | "Pipeline run"
 
 export interface SearchEntry {
   kind: SearchKind
@@ -40,6 +48,9 @@ export interface SearchEntry {
   /** Free-text meta shown when there is no state badge. */
   meta?: string
 }
+
+/** Most recent pipeline runs included in the command-menu index. */
+const SEARCHABLE_RUNS = 60
 
 const text = (...parts: (string | undefined)[]) =>
   parts.filter(Boolean).join(" ").toLowerCase()
@@ -139,6 +150,33 @@ export function buildSearchIndex(): SearchEntry[] {
       href: `/agentops/traces/${t.id}`,
       text: text(t.id, t.userQuery, t.agentId),
       state: t.status,
+    })
+  for (const p of pipelines)
+    out.push({
+      kind: "Pipeline",
+      number: p.id,
+      title: p.name,
+      href: `/cicd/pipelines/${p.id}`,
+      text: text(p.id, p.name, p.kind, getRepository(p.repoId)?.fullName),
+      state: p.enabled ? undefined : "Paused",
+      meta: p.kind,
+    })
+  // Runs are numerous; index the in-flight ones and the most recent history.
+  for (const r of pipelineRuns.slice(0, SEARCHABLE_RUNS))
+    out.push({
+      kind: "Pipeline run",
+      number: r.id,
+      title: `${getPipeline(r.pipelineId)?.name ?? r.pipelineId} #${r.number}: ${r.commit.message}`,
+      href: `/cicd/runs/${r.id}`,
+      text: text(
+        r.id,
+        getPipeline(r.pipelineId)?.name,
+        r.branch,
+        r.commit.message,
+        r.commit.sha.slice(0, 7),
+        r.version
+      ),
+      state: r.status,
     })
   return out
 }

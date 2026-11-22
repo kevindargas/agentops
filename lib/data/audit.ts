@@ -10,6 +10,9 @@
  */
 
 import { agentTraces, deployedAgents, reviewItems } from "./agentops"
+import { getPipeline } from "./cicd-core"
+import { cicdDeployments, cicdEnvironments, pipelineRuns } from "./cicd-runs"
+import { runJobs } from "./cicd-sim"
 import { budgets } from "./costs"
 import { releaseApprovals, releases } from "./deployments"
 import { guardrails } from "./guardrails"
@@ -37,6 +40,7 @@ export type AuditSource =
   | "api-key"
   | "agent-config"
   | "readiness"
+  | "cicd"
 
 export type AuditActorKind = "user" | "agent" | "system"
 
@@ -105,6 +109,7 @@ export const auditSources: AuditSource[] = [
   "api-key",
   "agent-config",
   "readiness",
+  "cicd",
 ]
 
 export const auditSourceLabel: Record<AuditSource, string> = {
@@ -119,6 +124,7 @@ export const auditSourceLabel: Record<AuditSource, string> = {
   "api-key": "API keys",
   "agent-config": "Agent config",
   readiness: "Readiness",
+  cicd: "CI/CD",
 }
 
 export const auditActorKinds: AuditActorKind[] = ["user", "agent", "system"]
@@ -956,6 +962,124 @@ function extras(count: number): Draft[] {
 
 const TARGET_COUNT = 140
 
+/* ---- CI/CD ----------------------------------------------------------------- */
+
+/**
+ * Delivery events derived from the CI/CD seed: production deployments, gate
+ * approvals, the rollback, the environment lock and the paused pipeline.
+ */
+function fromCicd(): Draft[] {
+  const out: Draft[] = []
+  const envName = (id: string) =>
+    cicdEnvironments.find((e) => e.id === id)?.name ?? id
+  const production = new Set(
+    cicdEnvironments.filter((e) => e.tier === "production").map((e) => e.id)
+  )
+  const runLabel = (runId: string) => {
+    const run = pipelineRuns.find((r) => r.id === runId)
+    return run
+      ? `${getPipeline(run.pipelineId)?.name ?? run.pipelineId} #${run.number}`
+      : runId
+  }
+  for (const d of cicdDeployments) {
+    if (!production.has(d.envId)) continue
+    const target = {
+      kind: "deployment",
+      id: d.id,
+      label: `${d.version} to ${envName(d.envId)}`,
+      href: d.runId
+        ? `/cicd/runs/${d.runId}`
+        : `/cicd/environments?env=${d.envId}`,
+    }
+    if (d.rollbackOf) {
+      const undone = cicdDeployments.find((x) => x.id === d.rollbackOf)
+      out.push({
+        at: d.startedAt,
+        actor: userActor(d.deployedById),
+        action: "cicd.environment.rolled_back",
+        source: "cicd",
+        target,
+        summary: `Rolled ${envName(d.envId)} back from ${undone?.version ?? "the current version"} to ${d.version}`,
+        before: undone?.version,
+        after: d.version,
+        context: { reason: d.note },
+      })
+    } else if (d.status === "Succeeded" && d.finishedAt) {
+      out.push({
+        at: d.finishedAt,
+        actor: userActor(d.deployedById),
+        action: "cicd.deployment.succeeded",
+        source: "cicd",
+        target,
+        summary: `Deployed ${d.version} to ${envName(d.envId)}${d.runId ? ` from ${runLabel(d.runId)}` : ""}`,
+        after: d.version,
+        context: {
+          releaseId: d.releaseId,
+          reason: d.changeNumber
+            ? `Authorised by change ${d.changeNumber}`
+            : undefined,
+        },
+      })
+    }
+  }
+  for (const run of pipelineRuns)
+    for (const job of runJobs(run))
+      for (const a of job.approvals)
+        out.push({
+          at: a.at,
+          actor: userActor(a.userId),
+          action:
+            a.status === "Approved"
+              ? "cicd.gate.approved"
+              : "cicd.gate.rejected",
+          source: "cicd",
+          target: {
+            kind: "pipeline-run",
+            id: run.id,
+            label: runLabel(run.id),
+            href: `/cicd/runs/${run.id}`,
+          },
+          summary: `${a.status} "${job.name}" on ${runLabel(run.id)}`,
+          context: { releaseId: run.links.releaseId, reason: a.comment },
+        })
+  for (const env of cicdEnvironments)
+    if (env.lock)
+      out.push({
+        at: env.lock.since,
+        actor: userActor(env.lock.lockedById),
+        action: "cicd.environment.locked",
+        source: "cicd",
+        target: {
+          kind: "environment",
+          id: env.id,
+          label: env.name,
+          href: `/cicd/environments?env=${env.id}`,
+        },
+        summary: `Locked ${env.name}`,
+        after: "Locked",
+        context: { reason: env.lock.reason },
+      })
+  const paused = getPipeline("pl-platform-drift")
+  if (paused && !paused.enabled)
+    out.push({
+      at: paused.updatedAt,
+      actor: userActor(paused.ownerId),
+      action: "cicd.pipeline.paused",
+      source: "cicd",
+      target: {
+        kind: "pipeline",
+        id: paused.id,
+        label: paused.name,
+        href: `/cicd/pipelines/${paused.id}`,
+      },
+      summary: `Paused ${paused.name}`,
+      before: "Enabled",
+      after: "Paused",
+      context: { reason: paused.pausedReason },
+    })
+  return out
+}
+
 /**
  * Per-source caps keep the trail balanced instead of letting release
  * activity drown everything else. High-signal verbs are always kept.
@@ -972,6 +1096,7 @@ const SOURCE_CAP: Record<AuditSource, number> = {
   memory: 9,
   "api-key": 9,
   readiness: 5,
+  cicd: 8,
 }
 
 const ALWAYS_KEEP = new Set([
@@ -980,6 +1105,9 @@ const ALWAYS_KEEP = new Set([
   "release.failed",
   "release.rejected",
   "release.changes_requested",
+  "cicd.environment.rolled_back",
+  "cicd.environment.locked",
+  "cicd.pipeline.paused",
   "memory.user_deleted",
   "api_key.revoked",
   "api_key.rotated",
@@ -1023,6 +1151,7 @@ function build(): AuditEvent[] {
       ...fromMemory(),
       ...fromApiKeys(),
       ...fromReadiness(),
+      ...fromCicd(),
     ].filter((d) => new Date(d.at).getTime() <= NOW.getTime())
   )
 

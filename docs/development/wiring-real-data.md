@@ -76,6 +76,23 @@ Module: `lib/data/deployments.ts`. Types: `Release`, `EnvironmentState`, `Releas
 
 Stores: `releaseStore` and `decisionStore` in `features/agentops/deployments/store.ts` (Pause, Resume, advance, promote, rollback through `releaseStore.patch`; approve, reject and request changes through `decide`; `approvalsFrom` and `deploymentStats` derive the approvals tab and stat cards; `draftReleaseFromRun` and `draftReleaseFromStaging` create releases from Evals and the environments matrix). Each mutation should append a `ReleaseEvent` and an audit event.
 
+## CI/CD
+
+Modules: `lib/data/cicd.ts` re-exports `cicd-types` (the domain model), `cicd-core` (repositories, pipelines, `pipelineYaml`), `cicd-runs` (runs, artifacts, deployments, environments), `cicd-sim` (pure run transitions), `cicd-logs` (`getJobLog`), `cicd-runners`, `cicd-tests`, `cicd-controls` (gates, secrets, freeze windows, posture) and `cicd-metrics` (pipeline stats, daily trends, DORA). Types: `Repository`, `Pipeline`, `PipelineRun`, `RunJob`, `Artifact`, `CicdEnvironment`, `CicdDeployment`, `RunnerPool`, `Runner`, `FlakyTest`, `PolicyGate`, `CicdSecret`, `CicdFreezeWindow`. Count helper for the sidebar badge: `pendingCicdApprovalCount`.
+
+Stores: `features/cicd/store.ts` (one list store per entity). The simulation in `features/cicd/engine.ts` is what you replace:
+
+1. **Runs and jobs.** Subscribe to your CI provider's run events (webhooks, or polling) and write the mapped `PipelineRun` into `runStore`; delete the timer (`startEngine`, `tickEngine`) and the run transitions. Keep the command functions' signatures and `EngineResult` return type and make their bodies API calls (`startRun` to workflow dispatch, `cancelRun`, `rerunRun`, `approveGate` and `rejectGate` to the provider's deployment review endpoints), so the pages and their toasts do not change.
+2. **Logs.** Replace `getJobLog` with a stream from the provider's log endpoint; the log viewer takes steps with lines and levels.
+3. **Deployments and environments.** Return `CicdDeployment` and `CicdEnvironment` from your deployment system. Evaluate `checkDeployment` on the server and return the blocked reason in the same shape, so the pre-flight checklist and the engine's refusal stay one rule set.
+4. **Artifacts.** Registry for digests, tags and size; signing service for signature and provenance; scanner for findings; attestation for the SBOM.
+5. **Runners.** Provider runner API for machines and status; your metrics store for the 24-hour series and the heatmap. `features/cicd/runners/fleet.ts` holds the operations to turn into API calls.
+6. **Controls.** Policy engine for gates and evaluations, secret manager metadata (never values) for secrets, change calendar for freeze windows, Git provider rules for branch protection.
+7. **Metrics.** `cicd-metrics.ts` derives everything from the run and deployment lists; with real history either keep that and pass your lists, or return the same daily series from a metrics service.
+8. **Audit.** `logCicd` appends to the shared audit store with source `cicd`; point it at your append-only store.
+
+Fields the UI keeps in small session stores because the model has none: a pipeline's run timeout, notification routing and pull request options (`features/cicd/pipelines/extras-store.ts`), an accepted risk's reason and expiry and the retention policy (`features/cicd/artifacts/`), and the paused flag of a runner. Add them to the types when your backend has them.
+
 ## Schedules and triggers
 
 Module: `lib/data/schedules.ts`. Types: `Schedule`, `Trigger`, `ScheduledRun`, `FreezeWindow`. Getters and helpers: `schedules`, `getSchedule`, `triggers`, `getTrigger`, `scheduledRuns`, `freezeWindows`, `freezeAt`, `describeCron`, `nextRun`, `occurrences`.

@@ -65,6 +65,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { getDeployedAgent, getExperiment } from "@/lib/data/agentops"
+import { getPipeline, pipelineRunForRelease } from "@/lib/data/cicd"
 import {
   releasePromptVersion,
   type Release,
@@ -188,6 +189,7 @@ export function ReleaseRecord({
     ? getExperiment(release.experimentId)
     : undefined
   const promptVersion = releasePromptVersion(release)
+  const pipelineRun = pipelineRunForRelease(release.id)
 
   const approved = release.approvers.every((a) => a.status === "approved")
   const lifecycleCurrent =
@@ -696,6 +698,31 @@ export function ReleaseRecord({
                     ) : (
                       <span className="text-muted-foreground">
                         Not run (Draft)
+                      </span>
+                    ),
+                  },
+                  {
+                    label: "Pipeline run",
+                    value: pipelineRun ? (
+                      <span className="flex flex-col gap-0.5">
+                        <Link
+                          href={`/cicd/runs/${pipelineRun.id}`}
+                          className="font-mono text-xs hover:underline"
+                        >
+                          {pipelineRun.id}
+                        </Link>
+                        <Link
+                          href={`/cicd/pipelines/${pipelineRun.pipelineId}`}
+                          className="text-xs text-muted-foreground hover:underline"
+                        >
+                          {getPipeline(pipelineRun.pipelineId)?.name ??
+                            pipelineRun.pipelineId}{" "}
+                          #{pipelineRun.number}
+                        </Link>
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">
+                        Not shipped by a pipeline
                       </span>
                     ),
                   },

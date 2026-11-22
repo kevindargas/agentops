@@ -48,7 +48,10 @@ export function RecordLink({
  * Detail route for a record id, by prefix. Service-management numbers
  * (INC, PRB, CHG, REQ, KB) and Agent Operations ids (agt-, tr_, prm-, ev-,
  * rel-) resolve to record pages; sheet-driven ids (grd-, sem-, exp-) resolve
- * to their list page with the opening query param. Unknown ids return "#".
+ * to their list page with the opening query param. CI/CD pipelines (pl-) and
+ * runs (run-) have record pages; environments, deployments, artifacts, flaky
+ * tests, runners, gates, secrets, freeze windows and repositories open a
+ * sheet on their list page. Unknown ids return "#".
  */
 export function recordHref(number: string) {
   if (number.startsWith("INC")) return `/itsm/incidents/${number}`
@@ -66,5 +69,21 @@ export function recordHref(number: string) {
     return `/agentops/semantic-layer?entity=${number}`
   if (number.startsWith("exp-")) return `/agentops/experiments?open=${number}`
   if (number.startsWith("aud-")) return `/agentops/audit?event=${number}`
+  if (number.startsWith("pl-")) return `/cicd/pipelines/${number}`
+  if (number.startsWith("run-")) return `/cicd/runs/${number}`
+  if (number.startsWith("env-")) return `/cicd/environments?env=${number}`
+  if (number.startsWith("dep-"))
+    return `/cicd/environments?deployment=${number}`
+  if (number.startsWith("art-")) return `/cicd/artifacts?artifact=${number}`
+  if (number.startsWith("tst-")) return `/cicd/tests?test=${number}`
+  if (number.startsWith("pool-")) return `/cicd/runners?pool=${number}`
+  if (number.startsWith("rnr-")) return `/cicd/runners?runner=${number}`
+  if (number.startsWith("gate-")) return `/cicd/controls?gate=${number}`
+  if (number.startsWith("sec-"))
+    return `/cicd/controls?tab=secrets&secret=${number}`
+  if (number.startsWith("frz-"))
+    return `/cicd/controls?tab=freezes&freeze=${number}`
+  if (number.startsWith("repo-"))
+    return `/cicd/controls?tab=branches&repo=${number}`
   return "#"
 }

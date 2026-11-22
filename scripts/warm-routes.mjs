@@ -14,6 +14,8 @@ export const SAMPLE_IDS = {
   "/agentops/prompts": "prm-support-system",
   "/agentops/evals": "ev-2145",
   "/agentops/deployments": "rel-1021",
+  "/cicd/pipelines": "pl-support-triage-ci",
+  "/cicd/runs": "run-48485",
   "/itsm/incidents": "INC0010078",
   "/itsm/changes": "CHG0031101",
   "/itsm/problems": "PRB0040001",

@@ -12,6 +12,7 @@ import {
   ServerIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
+  WaypointsIcon,
   WrenchIcon,
 } from "lucide-react"
 
@@ -48,6 +49,7 @@ export const sourceIcon: Record<AuditSource, React.ReactNode> = {
   "api-key": <KeyRoundIcon />,
   "agent-config": <SlidersHorizontalIcon />,
   readiness: <ClipboardListIcon />,
+  cicd: <WaypointsIcon />,
 }
 
 export function SourceChip({

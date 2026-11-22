@@ -31,6 +31,7 @@ export * from "./audit"
 export * from "./playground"
 export * from "./agent-config"
 export * from "./metrics"
+export * from "./cicd"
 
 export { modelPricing } from "./costs"
 export { extractVariables } from "./prompts"

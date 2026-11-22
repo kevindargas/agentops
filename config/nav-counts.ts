@@ -1,6 +1,7 @@
 import { proposals } from "@/lib/ai/agents"
 import { approvals } from "@/lib/data/activity"
 import { modelRecommendations, reviewItems } from "@/lib/data/agentops"
+import { pendingCicdApprovalCount } from "@/lib/data/cicd"
 import { alerts } from "@/lib/data/itom"
 import type { NavCounts } from "./nav"
 
@@ -13,6 +14,8 @@ import type { NavCounts } from "./nav"
  * - recommendations: recommendations with status New
  * - alerts: alerts that are not Closed (`/itom/alerts` "Open alerts")
  * - proposals: workflow-agent proposals awaiting approval (`/ai`)
+ * - cicdApprovals: pipeline runs and standalone deployments waiting on an
+ *   approval (`/cicd/runs` "Waiting approval")
  *
  * This module imports data modules directly and is meant to run on the server
  * (`app/(app)/layout.tsx`); pass the result down as a prop so the fixtures stay
@@ -26,5 +29,6 @@ export function getNavCounts(): NavCounts {
       .length,
     alerts: alerts.filter((a) => a.state !== "Closed").length,
     proposals: proposals.length,
+    cicdApprovals: pendingCicdApprovalCount(),
   }
 }

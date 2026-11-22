@@ -39,7 +39,7 @@ import { openCommandMenu } from "./command-menu"
 import { NavUser } from "./nav-user"
 
 /** Landing pages whose children are separate nav entries; match them exactly. */
-const EXACT_MATCH = new Set(["/dashboard", "/agentops", "/ai"])
+const EXACT_MATCH = new Set(["/dashboard", "/agentops", "/ai", "/cicd"])
 
 function isActivePath(pathname: string, href: string) {
   const base = href.split("?")[0]
@@ -54,6 +54,7 @@ const badgeLabel: Record<NonNullable<NavItem["badge"]>, string> = {
   recommendations: "new",
   alerts: "open",
   proposals: "pending",
+  cicdApprovals: "waiting on approval",
 }
 
 /**

@@ -25,6 +25,14 @@ import {
   BotIcon,
   CheckSquareIcon,
   CircleDotIcon,
+  CirclePlayIcon,
+  ContainerIcon,
+  CpuIcon,
+  GaugeIcon,
+  LockKeyholeIcon,
+  ServerIcon,
+  TestTubeDiagonalIcon,
+  WaypointsIcon,
   GitBranchIcon,
   HeartPulseIcon,
   LayoutDashboardIcon,
@@ -43,7 +51,12 @@ import {
  * literal that drifts from the page it points at.
  */
 export type NavBadgeKey =
-  "approvals" | "reviews" | "recommendations" | "alerts" | "proposals"
+  | "approvals"
+  | "reviews"
+  | "recommendations"
+  | "alerts"
+  | "proposals"
+  | "cicdApprovals"
 
 export type NavCounts = Record<NavBadgeKey, number>
 
@@ -71,8 +84,9 @@ export interface NavGroup {
 
 /**
  * Application navigation. Grouped by module: a personal workspace, the agent
- * operations layers (operate, build, govern), then the service-management and
- * service-health surfaces the agents plug into.
+ * operations layers (operate, build, govern), the CI/CD layer that builds and
+ * ships them, then the service-management and service-health surfaces the
+ * agents plug into.
  */
 export const navigation: NavGroup[] = [
   {
@@ -409,6 +423,142 @@ export const navigation: NavGroup[] = [
     ],
   },
   {
+    label: "CI/CD",
+    items: [
+      {
+        title: "Overview",
+        href: "/cicd",
+        icon: GaugeIcon,
+        keywords: [
+          "ci/cd",
+          "delivery",
+          "dora",
+          "deployment frequency",
+          "lead time",
+          "change failure rate",
+          "build minutes",
+        ],
+        description:
+          "Delivery health at a glance: what is running, what is blocked and the DORA keys",
+      },
+      {
+        title: "Pipelines",
+        href: "/cicd/pipelines",
+        icon: WaypointsIcon,
+        shortcut: "G B",
+        keywords: [
+          "build",
+          "workflow",
+          "stages",
+          "jobs",
+          "yaml",
+          "triggers",
+          "github actions",
+          "gitlab ci",
+        ],
+        description:
+          "Build, test, eval and deploy pipelines for every agent and service repository",
+      },
+      {
+        title: "Runs",
+        href: "/cicd/runs",
+        icon: CirclePlayIcon,
+        badge: "cicdApprovals",
+        shortcut: "G J",
+        keywords: [
+          "jobs",
+          "logs",
+          "steps",
+          "retry",
+          "rerun",
+          "failed build",
+          "approval gate",
+        ],
+        description:
+          "Every pipeline run with its jobs, steps, logs, tests and approvals",
+      },
+      {
+        title: "Environments",
+        href: "/cicd/environments",
+        icon: ServerIcon,
+        keywords: [
+          "deploy",
+          "promote",
+          "rollback",
+          "staging",
+          "production",
+          "lock",
+          "protection rules",
+        ],
+        description:
+          "What runs where, promotion lanes, protection rules and deployment history",
+      },
+      {
+        title: "Artifacts",
+        href: "/cicd/artifacts",
+        icon: ContainerIcon,
+        keywords: [
+          "image",
+          "registry",
+          "sbom",
+          "vulnerabilities",
+          "cve",
+          "provenance",
+          "slsa",
+          "signature",
+        ],
+        description:
+          "Images and packages with signatures, provenance, SBOMs and vulnerability findings",
+      },
+      {
+        title: "Test Insights",
+        href: "/cicd/tests",
+        icon: TestTubeDiagonalIcon,
+        keywords: [
+          "flaky",
+          "coverage",
+          "slow tests",
+          "quarantine",
+          "test suites",
+          "pass rate",
+        ],
+        description:
+          "Flaky and slow tests, suite health and coverage against each repository's threshold",
+      },
+      {
+        title: "Runners",
+        href: "/cicd/runners",
+        icon: CpuIcon,
+        keywords: [
+          "runner",
+          "agent pool",
+          "autoscaling",
+          "queue",
+          "build minutes",
+          "utilization",
+          "self-hosted",
+        ],
+        description: "Runner pools, live capacity, queue time and build cost",
+      },
+      {
+        title: "Controls",
+        href: "/cicd/controls",
+        icon: LockKeyholeIcon,
+        keywords: [
+          "policy gates",
+          "secrets",
+          "variables",
+          "freeze window",
+          "branch protection",
+          "compliance",
+          "supply chain",
+        ],
+        description:
+          "Policy gates, secrets and variables, freeze windows and branch protection",
+      },
+    ],
+  },
+  {
     label: "Service Management",
     items: [
       {
@@ -556,4 +706,5 @@ export const quickCreateItems: NavItem[] = [
     href: "/itsm/knowledge?new=1",
     icon: ScrollTextIcon,
   },
+  { title: "Pipeline", href: "/cicd/pipelines?new=1", icon: WaypointsIcon },
 ]

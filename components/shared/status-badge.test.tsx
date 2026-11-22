@@ -13,6 +13,21 @@ import {
   problemStates,
   requestStates,
 } from "@/lib/constants"
+import type {
+  CicdDeploymentStatus,
+  EnvironmentHealth,
+  FreezeStatus,
+  GateEnforcement,
+  GateResult,
+  JobStatus,
+  PipelineHealth,
+  PipelineRunStatus,
+  RunnerStatus,
+  SecretHealth,
+  TestOutcome,
+  VulnerabilitySeverity,
+  VulnerabilityStatus,
+} from "@/lib/data/cicd"
 import type { BudgetStatus } from "@/lib/data/costs"
 import type { EvalGateStatus, ReleaseStage } from "@/lib/data/deployments"
 import type { EvalRunStatus } from "@/lib/data/evals"
@@ -279,6 +294,90 @@ const unions: Record<string, string[]> = {
     "At risk": true,
     Exceeded: true,
   } satisfies Record<BudgetStatus, true>),
+  PipelineRunStatus: keys({
+    Queued: true,
+    Running: true,
+    Succeeded: true,
+    Failed: true,
+    Canceled: true,
+    "Waiting approval": true,
+    Skipped: true,
+  } satisfies Record<PipelineRunStatus, true>),
+  JobStatus: keys({
+    Pending: true,
+    Queued: true,
+    Running: true,
+    Succeeded: true,
+    Failed: true,
+    Canceled: true,
+    Skipped: true,
+    "Waiting approval": true,
+  } satisfies Record<JobStatus, true>),
+  CicdDeploymentStatus: keys({
+    "In progress": true,
+    Succeeded: true,
+    Failed: true,
+    "Rolled back": true,
+    "Waiting approval": true,
+    Canceled: true,
+  } satisfies Record<CicdDeploymentStatus, true>),
+  EnvironmentHealth: keys({
+    Healthy: true,
+    Degraded: true,
+    Outage: true,
+  } satisfies Record<EnvironmentHealth, true>),
+  RunnerStatus: keys({
+    Idle: true,
+    Busy: true,
+    Offline: true,
+    Draining: true,
+    Provisioning: true,
+  } satisfies Record<RunnerStatus, true>),
+  PipelineHealth: keys({
+    Healthy: true,
+    Degraded: true,
+    Failing: true,
+    Paused: true,
+    "No runs": true,
+  } satisfies Record<PipelineHealth, true>),
+  VulnerabilitySeverity: keys({
+    Critical: true,
+    High: true,
+    Medium: true,
+    Low: true,
+  } satisfies Record<VulnerabilitySeverity, true>),
+  VulnerabilityStatus: keys({
+    Open: true,
+    "Accepted risk": true,
+    Fixed: true,
+  } satisfies Record<VulnerabilityStatus, true>),
+  GateEnforcement: keys({
+    enforce: true,
+    warn: true,
+    off: true,
+  } satisfies Record<GateEnforcement, true>),
+  GateResult: keys({
+    pass: true,
+    warn: true,
+    fail: true,
+  } satisfies Record<GateResult, true>),
+  TestOutcome: keys({
+    pass: true,
+    fail: true,
+    flaky: true,
+    skip: true,
+  } satisfies Record<TestOutcome, true>),
+  SecretHealth: keys({
+    Valid: true,
+    Expiring: true,
+    Expired: true,
+    Stale: true,
+  } satisfies Record<SecretHealth, true>),
+  FreezeStatus: keys({
+    Active: true,
+    Upcoming: true,
+    Ended: true,
+  } satisfies Record<FreezeStatus, true>),
   outcomeLabel: Object.values(outcomeLabel),
 }
 

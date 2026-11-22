@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 
 import { deployedAgents, agentTraces } from "@/lib/data/agentops"
 import { knowledgeArticles } from "@/lib/data/catalog"
+import { pipelineRuns, pipelines } from "@/lib/data/cicd"
 import { releases } from "@/lib/data/deployments"
 import { evalRuns } from "@/lib/data/evals"
 import { changes, incidents, problems, requests } from "@/lib/data/itsm"
@@ -42,6 +43,8 @@ describe("scripts/warm", () => {
       "/agentops/prompts": new Set(prompts.map((p) => p.id)),
       "/agentops/evals": new Set(evalRuns.map((r) => r.id)),
       "/agentops/deployments": new Set(releases.map((r) => r.id)),
+      "/cicd/pipelines": new Set(pipelines.map((p) => p.id)),
+      "/cicd/runs": new Set(pipelineRuns.map((r) => r.id)),
       "/itsm/incidents": new Set(incidents.map((i) => i.number)),
       "/itsm/changes": new Set(changes.map((c) => c.number)),
       "/itsm/problems": new Set(problems.map((p) => p.number)),

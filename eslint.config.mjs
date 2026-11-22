@@ -37,6 +37,10 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "coverage/**",
+    // Generated Playwright output (same entries as .gitignore).
+    "e2e/report/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
   {
     // Vendored shadcn AI Elements registry code: keep upstream intact, relax

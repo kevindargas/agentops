@@ -152,6 +152,20 @@ Persisted stores in use: `readinessStore` (`agentops.readiness.v1`), the assista
 
 `lib/readiness/` is self-contained: `controls.ts` merges the base controls with three wave-2 files and sorts by domain (86 controls); `scoring.ts` is the only place scores are computed; `codec.ts` is the only place state is serialised (JSON, CSV, Markdown, URL fragment); `store.ts` holds persisted client state; `features/agentops/readiness/shared.tsx` exposes `useReadiness()` so UI components never evaluate or persist on their own.
 
+## The CI/CD simulation engine
+
+The CI/CD pages (`app/(app)/cicd/`, `features/cicd/`) are the one place where mock data moves on its own. Three layers keep that testable:
+
+- **Pure transitions** in `lib/data/cicd-sim.ts`: `instantiateRun`, `advanceRun`, `settleRun`, `cancelRunTransition`, `approveGateTransition`, `rejectGateTransition`, `rerunSpec`. They take a run and return a new one; no clock, no stores.
+- **Stores** in `features/cicd/store.ts`: one `createListStore` per entity (repositories, pipelines, runs, deployments, environments, runners, pools, artifacts, flaky tests, gates, secrets, freeze windows). The four the simulation writes to (runs, deployments, environments, runners) start the engine the first time a component subscribes.
+- **The engine** in `features/cicd/engine.ts`: a module-scoped timer (not a React effect) that ticks every `ENGINE_TICK_MS` (1 second) and advances `ENGINE_SPEED` (12) pipeline-seconds per tick. It assigns queued jobs to idle runners, publishes artifacts, creates deployments, holds deploy jobs behind locks and freezes, and appends `cicd.*` audit events through `logCicd`. `engineNow()` is the demo clock plus the simulated time elapsed this session; use `useEngineNow()` in components. Commands (`startRun`, `cancelRun`, `rerunRun`, `approveGate`, `rejectGate`, `startDeployment`, `approveDeployment`, `rejectDeployment`, `rollbackEnvironment`, `lockEnvironment`, `unlockEnvironment`) return `EngineResult<T>` and never throw; `checkDeployment` is the single rule set for whether a deployment may start, shared with the promote pre-flight.
+
+Pages never mutate run, runner, deployment or environment state by hand. Edits with no side effects (rename a pipeline, toggle a gate, quarantine an artifact, rotate a secret) patch their store directly and then call `logCicd`. In tests set `engineConfig.autoStart = false`, call `resetEngine()` in `beforeEach` and drive time with `tickEngine(n)` (`features/cicd/engine.test.ts`, `features/cicd/cross-page.test.ts`).
+
+Because the stores update once a second, CI/CD pages read URL state through `features/cicd/use-url-state.ts` (`useUrlParam`, `useUrlSearch`, `setUrlParams`) instead of `useQueryParam`. It has the same contract but reads `location.search` synchronously; `useSearchParams` delivers a `history.replaceState` write inside a transition, which the ticking stores keep restarting on a heavy page.
+
+Session-created records need a page in a static export: `/cicd/runs/[id]` prerenders 30 reserved run ids (`reservedRunIds()`) and `/cicd/pipelines/[id]` eight reserved pipeline ids.
+
 ## Live integrations
 
 There is one: the OpenRouter model catalog. `lib/ai/openrouter.server.ts` is server-only and fetches `https://openrouter.ai/api/v1/models` with `next: { revalidate: 3600 }`; it never throws and returns `{ models: [], error }` on failure. `lib/ai/openrouter.ts` holds the types, the normaliser and the formatters and is safe to import from client components. `/ai/models` renders the result; pinning a model stores a `CatalogModelRef` in `AiSettings.catalogModel`.
